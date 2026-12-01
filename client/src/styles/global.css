@@ -1,0 +1,90 @@
+:root {
+    --bg-color: #121212;
+    --bg-gradient: linear-gradient(135deg, #050505 0%, #1a110a 50%, #331a00 100%);
+    --text-color: #e0e0e0;
+    --accent-color: #ff8c00;
+    --accent-hover: #ffa500;
+    --border-color: #4a3020;
+    --input-bg: #1a1512;
+    --panel-top: #1f1a17;
+    --panel-bottom: #0a0806;
+}
+
+html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body {
+    font-family: 'Cascadia Mono', 'Courier New', monospace;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-color);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+input, textarea, select, button {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.25s ease;
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 8px rgba(255, 140, 0, 0.2);
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background-color: var(--accent-color);
+    color: #000;
+    transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+a {
+    color: var(--accent-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-color);
+}

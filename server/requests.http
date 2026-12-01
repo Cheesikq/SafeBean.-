@@ -1,0 +1,158 @@
+### Регистрация (тест регистрации)
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "davidlevasovf@gmail.com",
+  "password": "q%L9f%5hvSkM"
+}
+
+### Регистрация второго пользователя (Не админ)
+POST http://127.0.0.1:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "danilkaporezkov@gmail.com",
+  "password": "!uv$4%S89U&E"
+}
+
+### Логин (admin)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "davidlevasovf@gmail.com",
+  "password": "q%L9f%5hvSkM",
+  "code": "330211"
+}
+
+### Защищенный роут
+GET http://localhost:3000/api/protected
+Authorization: Bearer QMNzmnYQPmN1EFBwm8Z9YzZPy5M7MXHGl/UbwyA9Pmc=
+
+### Админский роут
+GET http://localhost:3000/api/admin-test
+Authorization: Bearer QMNzmnYQPmN1EFBwm8Z9YzZPy5M7MXHGl/UbwyA9Pmc=
+
+### Загрузка файла (тест загрузки файлов)
+POST http://localhost:3000/api/files/upload
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTUyNDc4N30.AkD8rEp72K9bmEtEdJwsXQfGR0dssmi5KRL4pYdOf60
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="CHESNOK.txt"
+Content-Type: text/plain
+
+< ./CHESNOK.txt
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### Скачать файл (тест скачивания файла)
+GET http://localhost:3000/api/files/d5d5c1
+
+### Загрузка с параметрами
+POST http://localhost:3000/api/files/upload
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NTUyNDc4N30.AkD8rEp72K9bmEtEdJwsXQfGR0dssmi5KRL4pYdOf60
+
+Content-Disposition: form-data; name="file"; filename="CHESNOK.txt"
+Content-Type: text/plain
+
+< ./CHESNOK.txt
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="password"
+
+mypassword
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="maxDownloads"
+
+5
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="accessType"
+
+public
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="expiresInHours"
+
+24
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### Включить 2FA (тест подключения двухфакторки)
+POST http://localhost:3000/api/2fa/setup
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjAzODE1MX0.UhrpWN5kqxNva4Sf9Z0PyDwDC_CrbwLFT6khTHk7adU
+
+### Подтвердить 2FA (тест 6-значного кода 2фа)
+POST http://localhost:3000/api/2fa/verify
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjAzODE1MX0.UhrpWN5kqxNva4Sf9Z0PyDwDC_CrbwLFT6khTHk7adU
+Content-Type: application/json
+
+{
+  "code": "038262"
+}
+
+### DEBUG
+GET http://127.0.0.1:3000/api/admin/all-users-debug
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA0NjQ3NH0.RaNsN74Gkcr4MUhr5kGAjoLRnmtnHS5TkDu0K7dImcI
+
+### Список заявок
+GET http://127.0.0.1:3000/api/admin/pending
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjAzODE1MX0.UhrpWN5kqxNva4Sf9Z0PyDwDC_CrbwLFT6khTHk7adU
+
+### Одобрить пользователя (в конце id пользователя)
+POST http://127.0.0.1:3000/api/admin/approve/d85a24ac-254a-43b8-80eb-773aa1630066
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjAzODE1MX0.UhrpWN5kqxNva4Sf9Z0PyDwDC_CrbwLFT6khTHk7adU
+
+### Логи безопасности
+GET http://127.0.0.1:3000/api/admin/logs
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjAzODE1MX0.UhrpWN5kqxNva4Sf9Z0PyDwDC_CrbwLFT6khTHk7adU
+
+### Загрузка аватарки
+POST http://127.0.0.1:3000/api/users/avatar
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA0NjQ3NH0.RaNsN74Gkcr4MUhr5kGAjoLRnmtnHS5TkDu0K7dImcI
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW
+
+------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="avatar.gif"
+Content-Type: image/gif
+
+< ./avatar.gif
+------WebKitFormBoundary7MA4YWxkTrZu0gW--
+
+### История файлов
+GET http://127.0.0.1:3000/api/files/my-history
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA1MjYxMX0.OmurW_8v7erVQXU-gMn46D-UUL0wh1OgNhh0vDXB9yY
+
+### Создать текст
+POST http://127.0.0.1:3000/api/texts
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA1MjYxMX0.OmurW_8v7erVQXU-gMn46D-UUL0wh1OgNhh0vDXB9yY
+Content-Type: application/json
+
+{
+  "title": "КОД",
+  "content": "console.log('test_txt');",
+  "syntax": "javascript",
+  "accessType": "public"
+}
+
+### Получить текст (в конце ссылки shortId из ответа созданного текста)
+GET http://127.0.0.1:3000/api/texts/ccdf3dde
+
+### Удалить файл
+DELETE http://127.0.0.1:3000/api/files/d5d5c1
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA1MjYxMX0.OmurW_8v7erVQXU-gMn46D-UUL0wh1OgNhh0vDXB9yY
+
+### Удалить текст
+DELETE http://127.0.0.1:3000/api/texts/ccdf3dde
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA1MjYxMX0.OmurW_8v7erVQXU-gMn46D-UUL0wh1OgNhh0vDXB9yY
+
+### Сменить ник
+PATCH http://127.0.0.1:3000/api/users/profile
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA1MjYxMX0.OmurW_8v7erVQXU-gMn46D-UUL0wh1OgNhh0vDXB9yY
+Content-Type: application/json
+
+{
+  "username": "NewNickname"
+}
+
+### Отключить 2FA
+POST http://127.0.0.1:3000/api/2fa/disable
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6ImQ4NWEyNGFjLTI1NGEtNDNiOC04MGViLTc3M2FhMTYzMDA2NiIsInJvbGUiOiJhZG1pbiIsImV4cCI6MTc5NjA1MjYxMX0.OmurW_8v7erVQXU-gMn46D-UUL0wh1OgNhh0vDXB9yY
