@@ -3,8 +3,8 @@ POST http://localhost:3000/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "davidlevasovf@gmail.com",
-  "password": "q%L9f%5hvSkM"
+  "email": "dolebedew@gmail.com",
+  "password": "O())*QweiREY4qwrzz"
 }
 
 ### Регистрация второго пользователя (Не админ)

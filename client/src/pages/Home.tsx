@@ -62,12 +62,12 @@ export default function Home() {
                     </div>
                 ) : (
                     <>
-                        <div style={{ flex: 1, minWidth: 350, padding: 20, borderRight: '1px solid var(--border-color)', overflowY: 'auto', display: 'flex', flexDirection: 'column', background: 'var(--bg-color)' }}>
+                        <div style={{ flex: '0 0 40%', minWidth: 350, padding: 20, borderRight: '1px solid var(--border-color)', overflowY: 'auto', display: 'flex', flexDirection: 'column', background: 'var(--bg-color)' }}>
                             <h3 style={{ marginTop: 0, color: '#fff' }}>Загрузка файла</h3>
                             <FileUploadForm onSuccess={fetchHistory} />
                         </div>
 
-                        <div style={{ flex: 1, minWidth: 350, padding: 20, overflowY: 'auto', background: 'var(--bg-color)' }}>
+                        <div style={{ flex: '1 1 60%', padding: 20, overflowY: 'auto', background: 'var(--bg-color)' }}>
                             <h3 style={{ marginTop: 0, borderBottom: '1px solid var(--border-color)', paddingBottom: 10, color: '#fff' }}>История файлов</h3>
                             <FileHistoryList history={history} />
                         </div>

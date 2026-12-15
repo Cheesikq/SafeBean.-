@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const api = axios.create({
-    baseURL: 'http://127.0.0.1:3000',
+    baseURL: import.meta.env.VITE_API_URL || '',
 });
 
 api.interceptors.request.use((config) => {
@@ -15,14 +15,11 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        // Проверяем, не является ли ошибка попыткой входа
         const isLoginRequest = error.config && error.config.url && error.config.url.includes('/api/auth/login');
 
-        // Если токен протух (401) и это НЕ запрос на вход, тогда выкидываем на логин
         if (error.response && error.response.status === 401 && !isLoginRequest) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            // Проверка, чтобы не было бесконечного цикла перезагрузок
             if (window.location.pathname !== '/login') {
                 window.location.href = '/login';
             }

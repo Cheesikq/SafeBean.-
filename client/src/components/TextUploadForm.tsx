@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { api } from '../api';
 import CodeMirror from '@uiw/react-codemirror';
 import { EditorView, keymap } from '@codemirror/view';
+import { Compartment } from '@codemirror/state';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
 import { javascript } from '@codemirror/lang-javascript';
@@ -51,8 +52,9 @@ const myHighlightStyle = HighlightStyle.define([
     { tag: [t.processingInstruction, t.string, t.inserted], color: '#98c379' },
 ]);
 
-const customTheme = EditorView.theme({
-    "&": { color: "#ffffff", backgroundColor: "var(--bg-color)", height: "100%" },
+// Функция для генерации темы с нужным размером шрифта
+const createEditorTheme = (size: number) => EditorView.theme({
+    "&": { color: "#ffffff", backgroundColor: "var(--bg-color)", height: "100%", fontSize: `${size}px` },
     ".cm-editor": { height: "100%" },
     ".cm-scroller": { fontFamily: "'Cascadia Mono', monospace", overflow: "auto", height: "100%" },
     ".cm-content": { caretColor: "var(--accent-color)" },
@@ -60,7 +62,7 @@ const customTheme = EditorView.theme({
     ".cm-lineNumbers .cm-gutterElement": { padding: "0 15px 0 10px" },
     ".cm-activeLine": { backgroundColor: "rgba(255, 255, 255, 0.03) !important" },
     ".cm-activeLineGutter": { backgroundColor: "rgba(255, 255, 255, 0.05) !important", color: "#fff" },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": { backgroundColor: "rgba(122, 162, 247, 0.3) !important" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection": { backgroundColor: "rgba(255, 140, 0, 0.3) !important" },
     "&.cm-focused": { outline: "none" }
 }, { dark: true });
 
@@ -72,9 +74,21 @@ export default function TextUploadForm({ onSuccess }: Props) {
     const [wrap, setWrap] = useState(true);
     const [showHelp, setShowHelp] = useState(false);
 
+    const viewRef = useRef<EditorView | null>(null);
+    const fontSizeCompartment = useMemo(() => new Compartment(), []);
+
     useEffect(() => {
         localStorage.setItem('textDraft', content);
     }, [content]);
+
+    // Динамически обновляем тему в Compartment при смене размера
+    useEffect(() => {
+        if (viewRef.current) {
+            viewRef.current.dispatch({
+                effects: fontSizeCompartment.reconfigure(createEditorTheme(fontSize))
+            });
+        }
+    }, [fontSize, fontSizeCompartment]);
 
     const handleSave = async () => {
         if (!content) return;
@@ -90,7 +104,6 @@ export default function TextUploadForm({ onSuccess }: Props) {
         }
     };
 
-    // Перехват Ctrl+S / Cmd+S
     const saveKeymap = keymap.of([{
         key: "Mod-s",
         preventDefault: true,
@@ -101,8 +114,6 @@ export default function TextUploadForm({ onSuccess }: Props) {
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', position: 'relative' }}>
-
-            {/* Панель инструментов */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 15, alignItems: 'center', background: 'var(--panel-top)', padding: '8px 20px', fontSize: 13, borderBottom: '1px solid var(--border-color)', flexShrink: 0 }}>
                 <button onClick={() => setContent('')} style={{ background: 'none', border: 'none', color: 'var(--text-color)' }}>[new]</button>
                 <button onClick={handleSave} style={{ background: 'none', border: 'none', color: status === 'done!' ? '#a6e3a1' : 'var(--accent-color)' }}>
@@ -143,7 +154,6 @@ export default function TextUploadForm({ onSuccess }: Props) {
                 </div>
             </div>
 
-            {/* Всплывающая подсказка (Горячие клавиши) */}
             {showHelp && (
                 <div style={{ position: 'absolute', top: 40, left: 60, background: 'var(--panel-bottom)', border: '1px solid var(--accent-color)', padding: 15, borderRadius: 8, zIndex: 10, boxShadow: '0 4px 15px rgba(0,0,0,0.5)', fontSize: 13 }}>
                     <h4 style={{ margin: '0 0 10px 0', color: '#fff' }}>Горячие клавиши</h4>
@@ -158,25 +168,24 @@ export default function TextUploadForm({ onSuccess }: Props) {
                 </div>
             )}
 
-            {/* Редактор */}
-            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative', fontSize: `${fontSize}px` }}>
+            <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', position: 'relative' }}>
                 <CodeMirror
                     value={content}
                     height="100%"
                     style={{ height: '100%' }}
                     theme="none"
+                    onCreateEditor={(view) => { viewRef.current = view; }}
                     extensions={[
                         getLanguageExtension(syntax),
                         syntaxHighlighting(myHighlightStyle),
-                        saveKeymap, // Добавляем горячую клавишу
+                        saveKeymap,
                         ...(wrap ? [EditorView.lineWrapping] : []),
-                        customTheme
+                        fontSizeCompartment.of(createEditorTheme(fontSize))
                     ]}
                     onChange={(val) => setContent(val)}
                 />
             </div>
 
-            {/* Нижняя панель */}
             <div style={{ display: 'flex', gap: 20, padding: '5px 20px', background: 'var(--panel-bottom)', borderTop: '1px solid var(--border-color)', fontSize: 12, opacity: 0.8, flexShrink: 0 }}>
                 <span>Строк: {linesCount}</span>
                 <span>Символов: {content.length}</span>

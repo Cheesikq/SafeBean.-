@@ -1,22 +1,6 @@
 version: '3.8'
 
 services:
-  server:
-    build: ./server
-    container_name: filehost-server
-    ports:
-      - "3000:3000"
-    environment:
-      - DATABASE_URL=postgres://admin:secretpassword@db:5432/filehost
-      - JWT_SECRET=QMNzmnYQPmN1EFBwm8Z9YzZPy5M7MXHGl/UbwyA9Pmc=
-      - PORT=3000
-    depends_on:
-      - db
-      - nextcloud
-    volumes:
-      - ./server/uploads:/app/uploads
-    networks:
-      - app-network
   db:
     image: postgres:16-alpine
     container_name: filehost-db
@@ -56,6 +40,33 @@ services:
     depends_on:
       - db
       - redis
+    networks:
+      - app-network
+
+  server:
+    build: ./server
+    container_name: filehost-server
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgres://admin:secretpassword@db:5432/filehost
+      - JWT_SECRET=super_secret_jwt_key_change_me_32_chars_min
+      - PORT=3000
+    depends_on:
+      - db
+      - nextcloud
+    volumes:
+      - ./server/uploads:/app/uploads
+    networks:
+      - app-network
+
+  client:
+    build: ./client
+    container_name: filehost-client
+    ports:
+      - "80:80"
+    depends_on:
+      - server
     networks:
       - app-network
 

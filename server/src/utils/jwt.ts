@@ -5,7 +5,7 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 export async function signToken(payload: { id: string; role: string }) {
     return new SignJWT(payload)
         .setProtectedHeader({ alg: 'HS256' })
-        .setExpirationTime('24h')
+        .setExpirationTime('20m')
         .sign(secret);
 }
 

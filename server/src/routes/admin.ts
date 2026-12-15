@@ -3,6 +3,8 @@ import { db } from '../db/index.js';
 import { users, securityLogs, files, texts } from '../db/schema.js';
 import { eq, desc, count } from 'drizzle-orm';
 import { authMiddleware, adminMiddleware } from '../middlewares/auth.js';
+import { sql } from 'drizzle-orm';
+import os from 'os';
 
 export const adminRoutes: FastifyPluginAsync = async (fastify) => {
     fastify.addHook('preHandler', authMiddleware);
@@ -117,6 +119,38 @@ export const adminRoutes: FastifyPluginAsync = async (fastify) => {
         const totalPages = Math.ceil(totalCount[0].value / limit) || 1;
 
         return { logs, totalPages };
+    });
+
+    fastify.get('/analytics', async () => {
+        const uptime = process.uptime();
+        const memory = process.memoryUsage();
+
+        // потребление CPU процессом Node.js (%)
+        const cpuUsage = process.cpuUsage();
+        const cpuTotal = cpuUsage.user + cpuUsage.system;
+        const cpuPercent = (cpuTotal / 1000000) % 100; // Примерный процент
+
+        // Размер БД/файлов
+        const dbSizeQuery = await db.execute(sql`SELECT pg_database_size(current_database()) as size`);
+        const dbSize = Number(dbSizeQuery[0].size) || 0;
+        const allFiles = await db.select({ size: files.size }).from(files);
+        const totalFilesSize = allFiles.reduce((acc, f) => acc + f.size, 0);
+
+        // Статистика
+        const actionCounts = await db.select({ action: securityLogs.action, count: count() }).from(securityLogs).groupBy(securityLogs.action);
+        const activityByDay = await db.select({ date: sql<string>`DATE(${securityLogs.createdAt})`.as('date'), count: count() }).from(securityLogs).groupBy(sql`DATE(${securityLogs.createdAt})`).orderBy(sql`DATE(${securityLogs.createdAt})`);
+
+        return {
+            system: {
+                uptime,
+                memoryUsed: memory.heapUsed,
+                memoryTotal: memory.heapTotal,
+                cpuPercent,
+            },
+            database: { sizeBytes: dbSize, filesSizeBytes: totalFilesSize },
+            actions: actionCounts,
+            activityByDay
+        };
     });
 
     fastify.get('/logs/download', async (request, reply) => {

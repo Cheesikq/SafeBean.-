@@ -14,7 +14,7 @@ export default function Login() {
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault(); // Защита от перезагрузки страницы
+        e.preventDefault();
         setError('');
         setLoading(true);
 
@@ -24,7 +24,6 @@ export default function Login() {
         } catch (err: any) {
             const msg = err.response?.data?.error;
 
-            // Если сервер запрашивает код 2FA, показываем поле
             if (msg === 'Требуется код 2FA') {
                 setNeedCode(true);
             } else {
@@ -39,7 +38,7 @@ export default function Login() {
         <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-color)' }}>
             <div style={{ width: 400, padding: 30, background: 'var(--panel-top)', borderRadius: 8, border: '1px solid var(--border-color)', boxShadow: '0 10px 30px rgba(0,0,0,0.3)' }}>
                 <h2 style={{ textAlign: 'center', color: '#fff', marginTop: 0, marginBottom: 20 }}>
-                    SafeBean <span>🫘</span>
+                    SafeBean <span>🫘🥫</span>
                 </h2>
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>

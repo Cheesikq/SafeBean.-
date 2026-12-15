@@ -201,7 +201,7 @@ export default function ProfileModal({ onClose }: Props) {
                                 </div>
                             ) : qrCode ? (
                                 <>
-                                    <p>Отсканируйте QR-код в Google Authenticator:</p>
+                                    <p>Отсканируйте QR-код в мобильном аутентификаторе:</p>
                                     <img src={qrCode} alt="QR" style={{ width: 200, height: 200, background: '#fff', padding: 10, borderRadius: 8 }} />
                                     <p style={{ fontSize: 12, opacity: 0.7 }}>Или введите код вручную: {secret}</p>
                                     <input type="text" placeholder="Введите 6-значный код" value={twoFaCode} onChange={e => setTwoFaCode(e.target.value)} style={{ padding: 8, width: '100%', marginBottom: 10 }} />

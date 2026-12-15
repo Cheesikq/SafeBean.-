@@ -7,10 +7,11 @@ import CopyButton from './CopyButton';
 export default function FileCard({ item }: { item: FileItem }) {
     const [thumbnail, setThumbnail] = useState<string | null>(null);
     const [syncTime] = useState(() => Date.now());
+    const [isHovered, setIsHovered] = useState(false);
 
     useEffect(() => {
         if (item.mimeType.startsWith('image/') && !item.hasPassword) {
-            api.get(`/api/files/${item.shortId}/preview`, { responseType: 'blob' })
+            api.get(`/api/files/preview/${item.shortId}`, { responseType: 'blob' })
                 .then(res => {
                     const url = URL.createObjectURL(res.data);
                     setThumbnail(`${url}#t=${syncTime}`);
@@ -35,38 +36,52 @@ export default function FileCard({ item }: { item: FileItem }) {
         return left > 0 ? left : 'Исчерпан';
     };
 
-    const fileUrl = `http://127.0.0.1:3000/api/files/${item.shortId}`;
+    const fileUrl = `${api.defaults.baseURL}/api/files/${item.shortId}`;
 
     return (
-        <div style={{ display: 'flex', gap: 15, padding: 15, border: '1px solid var(--border-color)', borderRadius: 8, background: 'var(--panel-top)', alignItems: 'center', marginBottom: 10, transition: 'all 0.2s ease', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
-            <a href={`/file/${item.shortId}`} target="_blank" rel="noreferrer" style={{ width: 60, height: 60, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg-color)', borderRadius: 4, overflow: 'hidden', border: '1px solid var(--border-color)' }}>
+        <div
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            style={{
+                display: 'flex', gap: 20, padding: 20,
+                border: `1px solid ${isHovered ? 'var(--accent-color)' : 'var(--border-color)'}`,
+                borderRadius: 12,
+                background: 'var(--card-gradient)',
+                alignItems: 'center',
+                marginBottom: 15,
+                transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                boxShadow: isHovered ? '0 10px 30px rgba(255, 140, 0, 0.15)' : '0 4px 15px rgba(0,0,0,0.3)',
+                transform: isHovered ? 'translateY(-4px)' : 'translateY(0)'
+            }}
+        >
+            <a href={`/file/${item.shortId}`} target="_blank" rel="noreferrer" style={{ width: 100, height: 100, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--input-bg)', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border-color)' }}>
                 {thumbnail ? (
-                    <img src={thumbnail} alt="thumb" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={thumbnail} alt="thumb" style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.3s ease', transform: isHovered ? 'scale(1.05)' : 'scale(1)' }} />
                 ) : (
-                    <span style={{ fontSize: 24 }}>{item.mimeType.startsWith('image/') ? '🖼️' : '📄'}</span>
+                    <span style={{ fontSize: 36 }}>{item.mimeType.startsWith('image/') ? '🖼️' : '📄'}</span>
                 )}
             </a>
 
-            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: '#fff', fontSize: 15 }}>
+            <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: '#fff', fontSize: 16 }}>
                     {item.originalName}
                 </div>
-                <div style={{ fontSize: 12, opacity: 0.7, whiteSpace: 'nowrap' }}>
-                    {formatSize(item.size)} | {new Date(item.createdAt).toLocaleDateString()}
+                <div style={{ fontSize: 13, opacity: 0.7 }}>
+                    {formatSize(item.size)} | {new Date(item.createdAt).toLocaleString()}
                 </div>
-                <div style={{ fontSize: 12, display: 'flex', gap: 10, color: 'var(--accent-color)' }}>
+                <div style={{ fontSize: 13, display: 'flex', gap: 10, color: 'var(--accent-color)' }}>
                     <span>[{item.accessType === 'public' ? 'Публичный' : 'По авторизации'}]</span>
                     <span>[Пароль: {item.hasPassword ? 'Да' : 'Нет'}]</span>
                 </div>
-                <div style={{ marginTop: 4 }}>
+                <div style={{ marginTop: 8 }}>
                     <CopyButton text={fileUrl} />
                 </div>
             </div>
 
-            <div style={{ textAlign: 'right', fontSize: 12, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ textAlign: 'right', fontSize: 13, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div>Скачиваний: <span style={{ color: '#fff' }}>{getRemainingDownloads()}</span></div>
-                <div>Срок жизни файла: <span style={{ color: '#fff' }}>{getRemainingTime()}</span></div>
-                <a href={fileUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 4, color: 'var(--accent-color)' }}>
+                <div>Жизнь: <span style={{ color: '#fff' }}>{getRemainingTime()}</span></div>
+                <a href={fileUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 8, color: 'var(--accent-color)', fontWeight: 'bold' }}>
                     [Скачать]
                 </a>
             </div>

@@ -30,6 +30,8 @@ export default function FileUploadForm({ onSuccess }: Props) {
             if (expiresInMinutes) formData.append('expiresInMinutes', expiresInMinutes);
             if (maxDownloads) formData.append('maxDownloads', maxDownloads);
             formData.append('accessType', accessType);
+            formData.append('saveHistory', saveHistory.toString());
+            formData.append('showThumbnail', showThumbnail.toString());
 
             await uploadFile(formData);
             setFile(null);

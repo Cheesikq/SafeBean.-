@@ -11,6 +11,8 @@ export const users = pgTable('users', {
     twoFactorSecret: varchar('two_factor_secret', { length: 255 }),
     twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
+    saveHistory: boolean('save_history').default(true).notNull(),
+    showThumbnail: boolean('show_thumbnail').default(true).notNull(),
 });
 
 export const files = pgTable('files', {

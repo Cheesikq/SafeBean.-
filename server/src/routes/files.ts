@@ -1,8 +1,8 @@
 import { FastifyPluginAsync } from 'fastify';
 import { db } from '../db/index.js';
-import { files, securityLogs } from '../db/schema.js';
+import { files, securityLogs, users } from '../db/schema.js';
 import { authMiddleware } from '../middlewares/auth.js';
-import { eq, isNotNull } from 'drizzle-orm';
+import { eq, isNotNull, and } from 'drizzle-orm';
 import { fileTypeFromBuffer } from 'file-type';
 import argon2 from 'argon2';
 import crypto from 'crypto';
@@ -11,6 +11,7 @@ import { nextcloudClient } from '../utils/webdav.js';
 import { uploadRateLimit } from '../middlewares/rateLimit.js';
 
 export const fileRoutes: FastifyPluginAsync = async (fastify) => {
+
     fastify.post('/upload', { preHandler: [authMiddleware, uploadRateLimit] }, async (request, reply) => {
         const data = await request.file();
         if (!data) return reply.status(400).send({ error: 'Файл не предоставлен' });
@@ -31,11 +32,17 @@ export const fileRoutes: FastifyPluginAsync = async (fastify) => {
 
         const fields = data.fields as any;
         const password = fields.password?.value;
+
+        if (password && (password.length < 4 || password.length > 15)) {
+            return reply.status(400).send({ error: 'Пароль должен быть от 4 до 15 символов' });
+        }
         const passwordHash = password ? await argon2.hash(password) : null;
 
         const maxDownloads = fields.maxDownloads?.value ? parseInt(fields.maxDownloads.value) : null;
         const accessType = fields.accessType?.value || 'public';
         const expiresInMinutes = fields.expiresInMinutes?.value ? parseInt(fields.expiresInMinutes.value) : null;
+        const saveHistory = fields.saveHistory?.value === 'true';
+        const showThumbnail = fields.showThumbnail?.value === 'true';
 
         let expiresAt = null;
         if (expiresInMinutes) {
@@ -44,6 +51,9 @@ export const fileRoutes: FastifyPluginAsync = async (fastify) => {
         }
 
         const user = (request as any).user;
+
+        await db.update(users).set({ saveHistory, showThumbnail }).where(eq(users.id, user.id));
+
         const [newFile] = await db.insert(files).values({
             userId: user.id,
             shortId,
@@ -69,6 +79,12 @@ export const fileRoutes: FastifyPluginAsync = async (fastify) => {
 
     fastify.get('/my-history', { preHandler: [authMiddleware] }, async (request) => {
         const user = (request as any).user;
+        const [dbUser] = await db.select().from(users).where(eq(users.id, user.id));
+
+        if (!dbUser.saveHistory) {
+            return { history: [] };
+        }
+
         const history = await db.select({
             id: files.id,
             shortId: files.shortId,
@@ -86,19 +102,54 @@ export const fileRoutes: FastifyPluginAsync = async (fastify) => {
         return { history };
     });
 
-    fastify.get('/:shortId/preview', { preHandler: [authMiddleware] }, async (request, reply) => {
+    fastify.get('/info/:shortId', async (request, reply) => {
         const { shortId } = request.params as { shortId: string };
+
+        const [file] = await db.select({
+            id: files.id,
+            originalName: files.originalName,
+            mimeType: files.mimeType,
+            size: files.size,
+            createdAt: files.createdAt,
+            hasPassword: isNotNull(files.passwordHash),
+            accessType: files.accessType,
+            username: users.username
+        })
+            .from(files)
+            .leftJoin(users, eq(files.userId, users.id))
+            .where(eq(files.shortId, shortId));
+
+        if (!file) return reply.status(404).send({ error: 'Файл не найден' });
+        if (file.accessType === 'auth' && !request.headers.authorization) {
+            return reply.status(401).send({ error: 'Требуется авторизация' });
+        }
+
+        return { file };
+    });
+
+    fastify.get('/preview/:shortId', async (request, reply) => {
+        const { shortId } = request.params as { shortId: string };
+        const { password } = request.query as { password?: string };
         const [file] = await db.select().from(files).where(eq(files.shortId, shortId));
 
-        if (!file || !file.mimeType.startsWith('image/') || file.passwordHash) {
-            return reply.status(404).send({ error: 'Превью недоступно' });
+        if (!file) return reply.status(404).send({ error: 'Файл не найден' });
+
+        if (file.passwordHash) {
+            if (!password) return reply.status(401).send({ error: 'Требуется пароль' });
+            const valid = await argon2.verify(file.passwordHash, password);
+            if (!valid) return reply.status(403).send({ error: 'Неверный пароль' });
+        }
+
+        // если пароль введен корректно, то будет разрешен доступ к контенту
+        if (!file.mimeType.startsWith('image/')) {
+            return reply.status(400).send({ error: 'Превью только для картинок' });
         }
 
         try {
             const buffer = await nextcloudClient.getFileContents(file.storagePath) as Buffer;
             return reply.header('Content-Type', file.mimeType).send(buffer);
         } catch {
-            return reply.status(404).send({ error: 'Файл не найден' });
+            return reply.status(404).send({ error: 'Ошибка чтения файла' });
         }
     });
 

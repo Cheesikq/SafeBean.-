@@ -6,21 +6,20 @@ import fastifyStatic from '@fastify/static';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import path from 'path';
-import { db } from '../db';
-import { users } from '../db/schema.js';
-import { authRoutes } from '../routes/auth.js';
-import { fileRoutes } from '../routes/files.js';
-import { adminRoutes } from '../routes/admin.js';
-import { userRoutes } from '../routes/users.js';
-import { textRoutes } from '../routes/texts.js';
-import { twoFactorRoutes } from '../routes/2fa.js';
-import { authMiddleware, adminMiddleware } from '../middlewares/auth.js';
-import axios from 'axios';
+import { db } from './db/index.js';
+import { users } from './db/schema.js';
+import { authRoutes } from './routes/auth.js';
+import { fileRoutes } from './routes/files.js';
+import { adminRoutes } from './routes/admin.js';
+import { userRoutes } from './routes/users.js';
+import { textRoutes } from './routes/texts.js';
+import { twoFactorRoutes } from './routes/2fa.js';
+import { authMiddleware, adminMiddleware } from './middlewares/auth.js';
 
 const app = Fastify({ logger: true });
 
 app.register(cors, {
-    origin: 'http://localhost:5173',
+    origin: ['http://localhost', 'http://localhost:5173', 'http://127.0.0.1:5173'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -79,7 +78,7 @@ app.get('/api/protected', { preHandler: [authMiddleware] }, async (request) => {
 
 const start = async () => {
     try {
-        await app.listen({ port: Number(process.env.PORT) || 3000, host: '0.0.0.0' });
+        await app.listen({ port: Number(process.env.PORT) || 3000, host: '::' });
     } catch (err) {
         app.log.error(err);
         process.exit(1);

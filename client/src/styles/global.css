@@ -1,13 +1,17 @@
 :root {
-    --bg-color: #121212;
-    --bg-gradient: linear-gradient(135deg, #050505 0%, #1a110a 50%, #331a00 100%);
+    --bg-color: #0d0d0d;
+    --bg-gradient: linear-gradient(135deg, #0d0d0d 0%, #1a0f08 50%, #261405 100%);
     --text-color: #e0e0e0;
+
     --accent-color: #ff8c00;
     --accent-hover: #ffa500;
-    --border-color: #4a3020;
-    --input-bg: #1a1512;
-    --panel-top: #1f1a17;
-    --panel-bottom: #0a0806;
+
+    --border-color: rgba(255, 140, 0, 0.2);
+    --input-bg: rgba(26, 15, 8, 0.6);
+
+    --panel-top: rgba(38, 20, 5, 0.4);
+    --panel-bottom: rgba(13, 13, 13, 0.8);
+    --card-gradient: linear-gradient(145deg, rgba(38, 20, 5, 0.5) 0%, rgba(13, 13, 13, 0.8) 100%);
 }
 
 html, body, #root {
@@ -36,22 +40,25 @@ input, textarea, select, button {
     font-family: inherit;
     font-size: 14px;
     transition: all 0.25s ease;
+    backdrop-filter: blur(5px);
 }
 
 input:focus, textarea:focus, select:focus {
     outline: none;
     border-color: var(--accent-color);
-    box-shadow: 0 0 8px rgba(255, 140, 0, 0.2);
+    box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
 }
 
 button {
     cursor: pointer;
+    background: linear-gradient(135deg, rgba(255, 140, 0, 0.1) 0%, rgba(38, 20, 5, 0.4) 100%);
 }
 
 button:hover:not(:disabled) {
-    background-color: var(--accent-color);
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
     color: #000;
     transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(255, 140, 0, 0.4);
 }
 
 button:active:not(:disabled) {
@@ -82,7 +89,7 @@ a:hover {
     background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-    background: var(--border-color);
+    background: rgba(255, 140, 0, 0.3);
     border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
